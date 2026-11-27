@@ -1,0 +1,11 @@
+name = "onsager_eigenbases"
+version = "0.1.0"
+defaultTargets = ["OnsagerEigenbases"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "dd8018895f7ab7c4c48a71aaf598b0675f228033"
+
+[[lean_lib]]
+name = "OnsagerEigenbases"
