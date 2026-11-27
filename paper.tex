@@ -353,7 +353,7 @@ Local verification is reproduced via
 \texttt{lake exe cache get \&\& lake build} \\
 \texttt{lake env lean -DwarningAsError=true Audit.lean}
 \end{center}
-together with \texttt{python verify.py}. The file \texttt{Audit.lean} imports \texttt{OnsagerEigenbases} and executes \texttt{\#check} and \texttt{\#print axioms} on all $46$ core declarations, confirming zero errors, zero warnings, zero \texttt{sorry}/\texttt{admit}/custom axioms, and dependence exclusively on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. The formalization and symbolic scripts are maintained in the companion repository \url{https://github.com/Elosiad/onsager-eigenbases} (prepared for public release).
+together with \texttt{python verify.py}. The file \texttt{Audit.lean} imports \texttt{OnsagerEigenbases} and executes \texttt{\#check} and \texttt{\#print axioms} on all $46$ core declarations, confirming zero errors, zero warnings, zero \texttt{sorry}/\texttt{admit}/custom axioms, and dependence exclusively on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. The formalization and symbolic scripts are maintained in the companion repository \url{https://github.com/Elosiad/onsager-eigenbases}.
 
 \begin{table}[t]
 \centering

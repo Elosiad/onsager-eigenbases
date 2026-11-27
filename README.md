@@ -4,8 +4,6 @@ This repository contains the research manuscript, Lean 4 formalization, axiom au
 
 > Jae-Ho Lee, *"Some attractive bases for the Onsager Lie algebra"*, `arXiv:2611.28581v1`.
 
-*(Note: This is a standalone research and formalization repository prepared for future review and dissemination; the accompanying manuscript has not been peer-reviewed or formally published.)*
-
 ---
 
 ## 1. Research Problem and Main Results
@@ -83,4 +81,4 @@ lake env lean -DwarningAsError=true Audit.lean
 - **External Literature Premises**: The classical Roan–Date–Roan–Hartwig classification theorem for finite-dimensional irreducible $`\mathcal{O}`$-modules ($`V \cong \mathbb{F}_{\alpha,\alpha^*} \otimes \bigotimes_{r=1}^m V_{d_r}(t_r)`$) and the abelianization quotient reduction on abstract $`\mathcal{O}`$ are taken as external mathematical premises from the literature (`Roan1991Onsager`, `DateRoan2000Quotients`, `Hartwig2007Tetrahedron`) rather than derived inside Lean from the abstract universal enveloping presentation of $`\mathcal{O}`$.
 - **What Lean Verifies**: Lean formalizes and verifies the explicit $`\mathfrak{sl}_2(\mathbb{F})[t,t^{-1}]`$ evaluation model, the Dolan–Grady relations, the recursive sequence identities, the $`1`$-dimensional character twist $`\chi_{\alpha,\alpha^*}`$, the invertibility and conjugation identities for $`P_X(t)`$, all six $`2\times 2`$ transition generators, the symmetric-power representation $`\mathrm{Sym}^d(\mathbb{F}^2)`$ and its multi-factor tensor product `MultiSymSubspace d F`, single-factor triangular zero-entry and diagonal formulas together with lexicographic multi-factor triangularity and explicit diagonal products, negative controls NC1–NC2, and the complete diagonalizability, common eigenbases, closed-form spectra, and Kronecker-product transition theorems on `onsagerOp` over arbitrary `[Field F] [CharZero F]`, `m : ℕ`, `d : Fin m → ℕ`, and `t : Fin m → F` with `t r ≠ 0` and `t r ≠ -1` (in particular covering all $`t_r \in \mathbb{F}^\times \setminus \{\pm 1\}`$; only the irreducibility premise and NC2 require $`t_r \neq 1`$).
 - **Analytic & Symbolic Checks**: The general binomial-sum formula for arbitrary $`(i,j)`$-entries of $`\mathrm{Sym}^d(P)`$ (along with its boundary and off-diagonal binomial specializations in Proposition 3.1(i)–(iii)) and its diagonal similarity $`D_d`$ to the polynomial monomial basis are proved analytically in `paper.tex` (Proposition 3.1) and cross-checked symbolically in `verify.py` for $`d = 1,2,3,4`$.
-- **Repository Availability**: This repository (`https://github.com/Elosiad/onsager-eigenbases`) is currently Private and prepared for future public release.
+- **Code Repository**: `https://github.com/Elosiad/onsager-eigenbases`.
