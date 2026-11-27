@@ -95,3 +95,45 @@ import OnsagerEigenbases
 
 #check OnsagerEigenbases.problem_11_3_kronecker_entries
 #print axioms OnsagerEigenbases.problem_11_3_kronecker_entries
+
+#check OnsagerEigenbases.trans_B_psi
+#print axioms OnsagerEigenbases.trans_B_psi
+
+#check OnsagerEigenbases.trans_B_tpsi
+#print axioms OnsagerEigenbases.trans_B_tpsi
+
+#check OnsagerEigenbases.symPowerMatrix_upper_zero
+#print axioms OnsagerEigenbases.symPowerMatrix_upper_zero
+
+#check OnsagerEigenbases.symPowerMatrix_lower_zero
+#print axioms OnsagerEigenbases.symPowerMatrix_lower_zero
+
+#check OnsagerEigenbases.symPowerMatrix_diag_of_upper
+#print axioms OnsagerEigenbases.symPowerMatrix_diag_of_upper
+
+#check OnsagerEigenbases.symPowerMatrix_diag_of_lower
+#print axioms OnsagerEigenbases.symPowerMatrix_diag_of_lower
+
+#check OnsagerEigenbases.corollary_transition_lower_triangular_psi_A
+#print axioms OnsagerEigenbases.corollary_transition_lower_triangular_psi_A
+
+#check OnsagerEigenbases.corollary_transition_diag_psi_A
+#print axioms OnsagerEigenbases.corollary_transition_diag_psi_A
+
+#check OnsagerEigenbases.corollary_transition_lower_triangular_tpsi_B
+#print axioms OnsagerEigenbases.corollary_transition_lower_triangular_tpsi_B
+
+#check OnsagerEigenbases.corollary_transition_diag_tpsi_B
+#print axioms OnsagerEigenbases.corollary_transition_diag_tpsi_B
+
+#check OnsagerEigenbases.corollary_transition_upper_triangular_tpsi_A
+#print axioms OnsagerEigenbases.corollary_transition_upper_triangular_tpsi_A
+
+#check OnsagerEigenbases.corollary_transition_diag_tpsi_A
+#print axioms OnsagerEigenbases.corollary_transition_diag_tpsi_A
+
+#check OnsagerEigenbases.corollary_transition_upper_triangular_psi_B
+#print axioms OnsagerEigenbases.corollary_transition_upper_triangular_psi_B
+
+#check OnsagerEigenbases.corollary_transition_diag_psi_B
+#print axioms OnsagerEigenbases.corollary_transition_diag_psi_B

@@ -2,7 +2,7 @@
 
 This repository contains the research manuscript, Lean 4 formalization, axiom audit entrypoint, and symbolic verification script resolving Open Problems **11.1**, **11.2(i)–(iv)**, and **11.3** from Section 11 of:
 
-> Jae-Ho Lee, *"On the Onsager Lie algebra and its four recursive bases"*, `arXiv:2611.28581v1`.
+> Jae-Ho Lee, *"Some attractive bases for the Onsager Lie algebra"*, `arXiv:2611.28581v1`.
 
 *(Note: This is a standalone research and formalization repository prepared for future review and dissemination; the accompanying manuscript has not been peer-reviewed or formally published.)*
 
@@ -20,7 +20,8 @@ Using the twisted tensor-product evaluation realization $V \cong \mathbb{F}_{\al
 
 1. **Universal Diagonalizability & Exact Spectrum (Problem 11.1)**: Every element in all four families $\{A_k, B_k, \psi_{k+1}, \tilde\psi_{k+1} : k \in \mathbb{N}\}$ is diagonalizable on $V$, with closed-form rational eigenvalues shifted by the 1-dimensional character $\chi_{\alpha,\alpha^*}$.
 2. **Explicit $k$-Independent Common Eigenbases (Problem 11.2(i)–(iv))**: On each $2\times 2$ evaluation factor, the loop-algebra image of family $X \in \{A, B, \psi, \tilde\psi\}$ factors as a $k$-dependent scalar times a $k$-independent matrix $M_X(t) \in \mathfrak{sl}_2(\mathbb{F})$ conjugated to $H = \operatorname{diag}(1,-1)$ by an explicit $P_X(t) \in \mathrm{GL}_2(\mathbb{F})$. Lifting via $\operatorname{Sym}^{d_r}(P_X(t_r))$ produces explicit $k$-independent common eigenbases $\{\mathbf{v}^{(X)}_{\mathbf{j}}\}$ on $\bigotimes_{r=1}^m \operatorname{Sym}^{d_r}(\mathbb{F}^2)$.
-3. **Kronecker-Product Transition Matrices (Problem 11.3)**: The transition matrix from the $X$-eigenbasis to the $Y$-eigenbasis is $T_{X \to Y} = \bigotimes_{r=1}^m \operatorname{Sym}^{d_r}(P_Y(t_r)^{-1} P_X(t_r))$, with closed-form $2\times 2$ generating matrices.
+3. **Kronecker-Product Transition Matrices & Triangularity (Problem 11.3)**: The transition matrix from the $X$-eigenbasis to the $Y$-eigenbasis is $T_{X \to Y} = \bigotimes_{r=1}^m \operatorname{Sym}^{d_r}(P_Y(t_r)^{-1} P_X(t_r))$, with closed-form $2\times 2$ generating matrices. Moreover, under lexicographic multi-index ordering, $T_{\psi \to A}$ and $T_{\tilde\psi \to B}$ are invertible lower triangular, while $T_{\tilde\psi \to A}$ and $T_{\psi \to B}$ are invertible upper triangular, with explicit nonzero diagonal entry products.
+4. **Symmetric-Power Basis Convention & Matrix Entries**: The Lean indicator basis $\{e_j^{(d)}\}_{j=0}^d$ (`symBasis`) relates to the standard polynomial monomial basis $\{x^{d-j}y^j\}_{j=0}^d$ via $e_j^{(d)} \leftrightarrow \binom{d}{j} x^{d-j}y^j$ and diagonal similarity $D_d^{-1} [\operatorname{Sym}^d(P)]_{\mathrm{mon}} D_d$ ($D_d = \operatorname{diag}(\binom{d}{0},\dots,\binom{d}{d})$), with an explicit finite binomial-sum formula for all $(i,j)$-entries of $\operatorname{Sym}^d(P)$.
 
 ---
 
@@ -67,17 +68,19 @@ lake build
 lake env lean -DwarningAsError=true Audit.lean
 ```
 
-> **Verification Note**: `records/lean-audit.txt` is a historical audit record preserved verbatim from the parent multi-problem repository (`math-low-hanging-fruits`, commit `5a77c1c`). Independent re-verification inside this split standalone repository has not yet been executed.
+> **Verification Note**: All Lean 4 targets (`lake build`) and axiom audits (`lake env lean -DwarningAsError=true Audit.lean`) as well as exact SymPy checks (`python verify.py`) have been independently executed and verified inside this standalone repository (zero warnings, zero `sorry`/`admit`, standard axioms only), with logs recorded in `records/lean-audit.txt` and `records/verification.json`.
 
 ---
 
 ## 5. Role of `Audit.lean`
 
-`Audit.lean` imports `OnsagerEigenbases` and runs `#print axioms` on all 32 core theorems and lemmas covering Dolan–Grady relations, closed-form recursions, character twists, $2\times 2$ conjugations and transition matrices, negative controls (`nc1_t_neg_one_collapse`, `nc2_nilpotent_element`), symmetric-power and multi-factor equivariance, and the main theorems (`problems_11_1_and_11_2`, `onsagerOp_toMatrix_diagonal`, `problem_11_3_transition_operator`, `problem_11_3_kronecker_entries`). Executing `lake env lean -DwarningAsError=true Audit.lean` checks that the entire development compiles with zero warnings, zero `sorry`/`admit`, and no non-standard axioms (only `[propext, Classical.choice, Quot.sound]`).
+`Audit.lean` imports `OnsagerEigenbases` and runs `#check` and `#print axioms` on all 46 core theorems and lemmas covering Dolan–Grady relations, closed-form recursions, character twists, $2\times 2$ conjugations and all six pairwise transition matrices, negative controls (`nc1_t_neg_one_collapse`, `nc2_nilpotent_element`), symmetric-power and multi-factor equivariance, single-factor triangularity and diagonal formulas (`symPowerMatrix_upper_zero`, `symPowerMatrix_lower_zero`, `symPowerMatrix_diag_of_upper`, `symPowerMatrix_diag_of_lower`), the main theorems (`problems_11_1_and_11_2`, `onsagerOp_toMatrix_diagonal`, `problem_11_3_transition_operator`, `problem_11_3_kronecker_entries`), and the multi-factor lexicographic triangularity corollaries (`corollary_transition_*`). Executing `lake env lean -DwarningAsError=true Audit.lean` checks that the entire development compiles with zero warnings, zero `sorry`/`admit`, and no non-standard axioms (only `[propext, Classical.choice, Quot.sound]`).
 
 ---
 
 ## 6. Formalization Scope and External Mathematical Premises
 
 - **External Literature Premises**: The classical Roan–Date–Roan–Hartwig classification theorem for finite-dimensional irreducible $\mathcal{O}$-modules ($V \cong \mathbb{F}_{\alpha,\alpha^*} \otimes \bigotimes_{r=1}^m V_{d_r}(t_r)$) and the abelianization quotient reduction on abstract $\mathcal{O}$ are taken as external mathematical premises from the literature (`Roan1991Onsager`, `DateRoan2000Quotients`, `Hartwig2007Tetrahedron`) rather than derived inside Lean from the abstract universal enveloping presentation of $\mathcal{O}$.
-- **What Lean Verifies**: Lean formalizes and verifies the explicit $\mathfrak{sl}_2(\mathbb{F})[t,t^{-1}]$ evaluation model, the Dolan–Grady relations, the recursive sequence identities, the $1$-dimensional character twist $\chi_{\alpha,\alpha^*}$, the invertibility and conjugation identities for $P_X(t)$, the symmetric-power representation $\operatorname{Sym}^d(\mathbb{F}^2)$ and its multi-factor tensor product `MultiSymSubspace d F`, and the complete diagonalizability, common eigenbases, closed-form spectra, and Kronecker-product transition theorems on `onsagerOp` over arbitrary `[Field F] [CharZero F]`, `m : ℕ`, `d : Fin m → ℕ`, and `t : Fin m → F` with `t r ≠ 0` and `t r ≠ -1`.
+- **What Lean Verifies**: Lean formalizes and verifies the explicit $\mathfrak{sl}_2(\mathbb{F})[t,t^{-1}]$ evaluation model, the Dolan–Grady relations, the recursive sequence identities, the $1$-dimensional character twist $\chi_{\alpha,\alpha^*}$, the invertibility and conjugation identities for $P_X(t)$, all six $2\times 2$ transition generators, the symmetric-power representation $\operatorname{Sym}^d(\mathbb{F}^2)$ and its multi-factor tensor product `MultiSymSubspace d F`, single-factor and lexicographic multi-factor triangularity with explicit diagonal formulas, negative controls NC1–NC2, and the complete diagonalizability, common eigenbases, closed-form spectra, and Kronecker-product transition theorems on `onsagerOp` over arbitrary `[Field F] [CharZero F]`, `m : ℕ`, `d : Fin m → ℕ`, and `t : Fin m → F` with `t r ≠ 0` and `t r ≠ -1`.
+- **Analytic & Symbolic Checks**: The full binomial-sum formula for arbitrary $(i,j)$-entries of $\operatorname{Sym}^d(P)$ and its diagonal similarity $D_d$ to the polynomial monomial basis are proved analytically in `paper.tex` (Proposition 3.1) and cross-checked symbolically in `verify.py` for $d = 1,2,3,4$.
+- **Repository Availability**: This repository (`https://github.com/Elosiad/onsager-eigenbases`) is currently Private and prepared for future public release.

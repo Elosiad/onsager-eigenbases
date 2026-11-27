@@ -3,6 +3,7 @@ import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.LinearAlgebra.Basis.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Order.PiLex
 import Mathlib.Tactic
 
 /-!
@@ -1107,6 +1108,321 @@ theorem problem_11_3_kronecker_entries {m : ℕ} (d : Fin m → ℕ) (t : Fin m 
   simp_rw [← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum (fun (r : Fin m) (g : Fin (d r) → Fin 2) =>
     (∏ s : Fin (d r), Q r (symWitness (d r) (i r) s) (g s)) * symBasis (d r) (j r) g)).symm
+
+/-! ### Triangularity of Single-Factor Symmetric Power and Multi-Factor Transitions -/
+
+section Triangularity
+
+variable {F : Type*} [Field F]
+
+lemma symPowerMatrix_eq_symGL (d : ℕ) (P : Matrix (Fin 2) (Fin 2) F)
+    (i j : Fin (d + 1)) :
+    symPowerMatrix d P i j = (symGL d P (symBasis d j)) (symWitness d i) := by
+  have hcoeff : ∀ v : SymSubspace d F,
+      (symBasis_basis (F := F) d).repr v i = (v : FinTensor d F) (symWitness d i) := by
+    intro v
+    have hv := (symBasis_basis (F := F) d).sum_repr v
+    have hval := congrArg (fun w : SymSubspace d F =>
+        (w : FinTensor d F) (symWitness d i)) hv
+    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower, Finset.sum_apply,
+      Pi.smul_apply, smul_eq_mul] at hval
+    have hcoe : ∀ k : Fin (d + 1),
+        ((symBasis_basis (F := F) d k : SymSubspace d F) : FinTensor d F)
+          (symWitness d i) = if i = k then 1 else 0 := by
+      intro k
+      rw [symBasis_basis_apply]
+      exact symBasis_symWitness d k i
+    simp_rw [hcoe] at hval
+    simpa [eq_comm] using hval.symm
+  simp only [symPowerMatrix, LinearMap.toMatrix_apply]
+  rw [hcoeff, symBasis_basis_apply]
+  rfl
+
+private lemma exists_witness_one_idx_zero {d : ℕ} {i j : Fin (d + 1)}
+    (hij : j < i) (idx' : Fin d → Fin 2) (hones : onesCount idx' = j.val) :
+    ∃ s0 : Fin d, symWitness d i s0 = 1 ∧ idx' s0 = 0 := by
+  let S : Finset (Fin d) := Finset.univ.filter (fun s => symWitness d i s = 1)
+  let T : Finset (Fin d) := Finset.univ.filter (fun s => idx' s = 1)
+  have hS : S.card = i.val := by
+    simpa [S, onesCount] using onesCount_symWitness d i
+  have hT : T.card = j.val := by
+    simpa [T, onesCount] using hones
+  have hnot : ¬ S ⊆ T := by
+    intro hsub
+    have hle := Finset.card_le_card hsub
+    have hlt : j.val < i.val := hij
+    omega
+  obtain ⟨s0, hs0S, hs0T⟩ := Finset.not_subset.mp hnot
+  simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hs0S
+  simp only [T, Finset.mem_filter, Finset.mem_univ, true_and] at hs0T
+  exact ⟨s0, hs0S, fin_two_eq_zero_of_ne_one _ hs0T⟩
+
+private lemma exists_witness_zero_idx_one {d : ℕ} {i j : Fin (d + 1)}
+    (hij : i < j) (idx' : Fin d → Fin 2) (hones : onesCount idx' = j.val) :
+    ∃ s0 : Fin d, symWitness d i s0 = 0 ∧ idx' s0 = 1 := by
+  let S : Finset (Fin d) := Finset.univ.filter (fun s => symWitness d i s = 1)
+  let T : Finset (Fin d) := Finset.univ.filter (fun s => idx' s = 1)
+  have hS : S.card = i.val := by
+    simpa [S, onesCount] using onesCount_symWitness d i
+  have hT : T.card = j.val := by
+    simpa [T, onesCount] using hones
+  have hnot : ¬ T ⊆ S := by
+    intro hsub
+    have hle := Finset.card_le_card hsub
+    have hlt : i.val < j.val := hij
+    omega
+  obtain ⟨s0, hs0T, hs0S⟩ := Finset.not_subset.mp hnot
+  simp only [T, Finset.mem_filter, Finset.mem_univ, true_and] at hs0T
+  simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hs0S
+  exact ⟨s0, fin_two_eq_zero_of_ne_one _ hs0S, hs0T⟩
+
+private lemma exists_mismatch_of_ne_witness {d : ℕ} (i : Fin (d + 1))
+    (idx' : Fin d → Fin 2) (hones : onesCount idx' = i.val) (hne : idx' ≠ symWitness d i) :
+    (∃ s0 : Fin d, symWitness d i s0 = 1 ∧ idx' s0 = 0) ∧
+    (∃ s1 : Fin d, symWitness d i s1 = 0 ∧ idx' s1 = 1) := by
+  let S : Finset (Fin d) := Finset.univ.filter (fun s => symWitness d i s = 1)
+  let T : Finset (Fin d) := Finset.univ.filter (fun s => idx' s = 1)
+  have hS : S.card = i.val := by
+    simpa [S, onesCount] using onesCount_symWitness d i
+  have hT : T.card = i.val := by
+    simpa [T, onesCount] using hones
+  have hST : S ≠ T := by
+    intro heq
+    apply hne
+    ext s
+    have hiff : idx' s = 1 ↔ symWitness d i s = 1 := by
+      have hm : s ∈ T ↔ s ∈ S := by rw [heq]
+      simpa [S, T] using hm
+    by_cases h1 : symWitness d i s = 1
+    · rw [h1, hiff.mpr h1]
+    · have h0w := fin_two_eq_zero_of_ne_one _ h1
+      have h0i := fin_two_eq_zero_of_ne_one _ (fun hi1 => h1 (hiff.mp hi1))
+      rw [h0w, h0i]
+  have hnot1 : ¬ S ⊆ T := fun hsub =>
+    hST (Finset.eq_of_subset_of_card_le hsub (by rw [hS, hT]))
+  have hnot2 : ¬ T ⊆ S := fun hsub =>
+    hST (Finset.eq_of_subset_of_card_le hsub (by rw [hS, hT])).symm
+  obtain ⟨s0, hs0S, hs0T⟩ := Finset.not_subset.mp hnot1
+  obtain ⟨s1, hs1T, hs1S⟩ := Finset.not_subset.mp hnot2
+  simp only [S, T, Finset.mem_filter, Finset.mem_univ, true_and] at hs0S hs0T hs1T hs1S
+  exact ⟨⟨s0, hs0S, fin_two_eq_zero_of_ne_one _ hs0T⟩,
+         ⟨s1, fin_two_eq_zero_of_ne_one _ hs1S, hs1T⟩⟩
+
+private lemma prod_symWitness_diag (d : ℕ) (P : Matrix (Fin 2) (Fin 2) F) (i : Fin (d + 1)) :
+    (∏ s : Fin d, P (symWitness d i s) (symWitness d i s)) =
+      P 0 0 ^ (d - i.val) * P 1 1 ^ i.val := by
+  have hsplit := (Finset.prod_filter_mul_prod_filter_not (Finset.univ : Finset (Fin d))
+    (fun s => symWitness d i s = 1)
+    (fun s => P (symWitness d i s) (symWitness d i s))).symm
+  have h1 : (∏ s ∈ Finset.univ.filter (fun s : Fin d => symWitness d i s = 1),
+      P (symWitness d i s) (symWitness d i s)) = P 1 1 ^ i.val := by
+    calc
+      (∏ s ∈ Finset.univ.filter (fun s : Fin d => symWitness d i s = 1),
+          P (symWitness d i s) (symWitness d i s))
+        = ∏ _s ∈ Finset.univ.filter (fun s : Fin d => symWitness d i s = 1), P 1 1 := by
+          refine Finset.prod_congr rfl fun s hs => ?_
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs
+          rw [hs]
+      _ = P 1 1 ^ (Finset.univ.filter (fun s : Fin d => symWitness d i s = 1)).card :=
+          Finset.prod_const _
+      _ = P 1 1 ^ i.val := by
+          have hc : (Finset.univ.filter (fun s : Fin d => symWitness d i s = 1)).card = i.val := by
+            simpa [onesCount] using onesCount_symWitness d i
+          rw [hc]
+  have h0 : (∏ s ∈ Finset.univ.filter (fun s : Fin d => ¬ symWitness d i s = 1),
+      P (symWitness d i s) (symWitness d i s)) = P 0 0 ^ (d - i.val) := by
+    have hcard0 : (Finset.univ.filter (fun s : Fin d => ¬ symWitness d i s = 1)).card = d - i.val := by
+      have hsum := Finset.card_filter_add_card_filter_not
+        (s := (Finset.univ : Finset (Fin d))) (p := fun s => symWitness d i s = 1)
+      have hc : (Finset.univ.filter (fun s : Fin d => symWitness d i s = 1)).card = i.val := by
+        simpa [onesCount] using onesCount_symWitness d i
+      rw [Finset.card_univ, Fintype.card_fin, hc] at hsum
+      omega
+    calc
+      (∏ s ∈ Finset.univ.filter (fun s : Fin d => ¬ symWitness d i s = 1),
+          P (symWitness d i s) (symWitness d i s))
+        = ∏ _s ∈ Finset.univ.filter (fun s : Fin d => ¬ symWitness d i s = 1), P 0 0 := by
+          refine Finset.prod_congr rfl fun s hs => ?_
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs
+          rw [fin_two_eq_zero_of_ne_one _ hs]
+      _ = P 0 0 ^ (Finset.univ.filter (fun s : Fin d => ¬ symWitness d i s = 1)).card :=
+          Finset.prod_const _
+      _ = P 0 0 ^ (d - i.val) := by rw [hcard0]
+  rw [hsplit, h1, h0, mul_comm]
+
+theorem symPowerMatrix_upper_zero (d : ℕ) (P : Matrix (Fin 2) (Fin 2) F)
+    (hP : P 1 0 = 0) {i j : Fin (d + 1)} (hij : j < i) :
+    symPowerMatrix d P i j = 0 := by
+  rw [symPowerMatrix_eq_symGL]
+  simp only [symGL, LinearMap.coe_mk, AddHom.coe_mk]
+  refine Finset.sum_eq_zero fun idx' _ => ?_
+  by_cases hones : onesCount idx' = j.val
+  · obtain ⟨s0, hw1, hi0⟩ := exists_witness_one_idx_zero hij idx' hones
+    have hzero : ∏ s : Fin d, P (symWitness d i s) (idx' s) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ s0) (by rw [hw1, hi0, hP])
+    simp [hzero]
+  · simp [symBasis, hones]
+
+theorem symPowerMatrix_lower_zero (d : ℕ) (P : Matrix (Fin 2) (Fin 2) F)
+    (hP : P 0 1 = 0) {i j : Fin (d + 1)} (hij : i < j) :
+    symPowerMatrix d P i j = 0 := by
+  rw [symPowerMatrix_eq_symGL]
+  simp only [symGL, LinearMap.coe_mk, AddHom.coe_mk]
+  refine Finset.sum_eq_zero fun idx' _ => ?_
+  by_cases hones : onesCount idx' = j.val
+  · obtain ⟨s0, hw0, hi1⟩ := exists_witness_zero_idx_one hij idx' hones
+    have hzero : ∏ s : Fin d, P (symWitness d i s) (idx' s) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ s0) (by rw [hw0, hi1, hP])
+    simp [hzero]
+  · simp [symBasis, hones]
+
+theorem symPowerMatrix_diag_of_upper (d : ℕ) (P : Matrix (Fin 2) (Fin 2) F)
+    (hP : P 1 0 = 0) (i : Fin (d + 1)) :
+    symPowerMatrix d P i i = P 0 0 ^ (d - i.val) * P 1 1 ^ i.val := by
+  rw [symPowerMatrix_eq_symGL]
+  simp only [symGL, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [Finset.sum_eq_single (symWitness d i)]
+  · have hbas : symBasis (F := F) d i (symWitness d i) = 1 := by
+      simpa using symBasis_symWitness (F := F) d i i
+    rw [hbas, mul_one]
+    exact prod_symWitness_diag d P i
+  · intro idx' _ hne
+    by_cases hones : onesCount idx' = i.val
+    · obtain ⟨⟨s0, hw1, hi0⟩, _⟩ := exists_mismatch_of_ne_witness i idx' hones hne
+      have hzero : ∏ s : Fin d, P (symWitness d i s) (idx' s) = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ s0) (by rw [hw1, hi0, hP])
+      simp [hzero]
+    · simp [symBasis, hones]
+  · intro hmem
+    exact False.elim (hmem (Finset.mem_univ _))
+
+theorem symPowerMatrix_diag_of_lower (d : ℕ) (P : Matrix (Fin 2) (Fin 2) F)
+    (hP : P 0 1 = 0) (i : Fin (d + 1)) :
+    symPowerMatrix d P i i = P 0 0 ^ (d - i.val) * P 1 1 ^ i.val := by
+  rw [symPowerMatrix_eq_symGL]
+  simp only [symGL, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [Finset.sum_eq_single (symWitness d i)]
+  · have hbas : symBasis (F := F) d i (symWitness d i) = 1 := by
+      simpa using symBasis_symWitness (F := F) d i i
+    rw [hbas, mul_one]
+    exact prod_symWitness_diag d P i
+  · intro idx' _ hne
+    by_cases hones : onesCount idx' = i.val
+    · obtain ⟨_, ⟨s1, hw0, hi1⟩⟩ := exists_mismatch_of_ne_witness i idx' hones hne
+      have hzero : ∏ s : Fin d, P (symWitness d i s) (idx' s) = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ s1) (by rw [hw0, hi1, hP])
+      simp [hzero]
+    · simp [symBasis, hones]
+  · intro hmem
+    exact False.elim (hmem (Finset.mem_univ _))
+
+lemma kronecker_upper_zero_of_lex {m : ℕ} (d : Fin m → ℕ)
+    (M : ∀ r : Fin m, Matrix (Fin (d r + 1)) (Fin (d r + 1)) F)
+    (hUpper : ∀ r : Fin m, ∀ a b : Fin (d r + 1), b < a → M r a b = 0)
+    {i j : ∀ r : Fin m, Fin (d r + 1)} (hlex : toLex j < toLex i) :
+    (∏ r : Fin m, M r (i r) (j r)) = 0 := by
+  rcases hlex with ⟨r0, _, hjr0⟩
+  exact Finset.prod_eq_zero (Finset.mem_univ r0) (hUpper r0 (i r0) (j r0) hjr0)
+
+lemma kronecker_lower_zero_of_lex {m : ℕ} (d : Fin m → ℕ)
+    (M : ∀ r : Fin m, Matrix (Fin (d r + 1)) (Fin (d r + 1)) F)
+    (hLower : ∀ r : Fin m, ∀ a b : Fin (d r + 1), a < b → M r a b = 0)
+    {i j : ∀ r : Fin m, Fin (d r + 1)} (hlex : toLex i < toLex j) :
+    (∏ r : Fin m, M r (i r) (j r)) = 0 := by
+  rcases hlex with ⟨r0, _, hir0⟩
+  exact Finset.prod_eq_zero (Finset.mem_univ r0) (hLower r0 (i r0) (j r0) hir0)
+
+section MultiFactorTriangular
+
+variable [CharZero F]
+
+/-- Corollary (1a): `T_{ψ → A}` is lower triangular in lexicographic multi-index order. -/
+theorem corollary_transition_lower_triangular_psi_A {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    {i j : ∀ r : Fin m, Fin (d r + 1)} (hlex : toLex i < toLex j) :
+    (familyEigenbasis d t ht .A).repr (familyEigenbasis d t ht .psi j) i = 0 := by
+  rw [problem_11_3_kronecker_entries]
+  refine kronecker_lower_zero_of_lex d _ (fun r a b hab => ?_) hlex
+  exact symPowerMatrix_lower_zero (d r) _ (trans_A_psi_zero_01 (t r)) hab
+
+/-- Corollary (1a) diagonal entries: explicit nonzero diagonal of `T_{ψ → A}`. -/
+theorem corollary_transition_diag_psi_A {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    (j : ∀ r : Fin m, Fin (d r + 1)) :
+    (familyEigenbasis d t ht .A).repr (familyEigenbasis d t ht .psi j) j =
+      ∏ r : Fin m, ((t r + 1) / 2) ^ (d r - (j r).val) * (-1 : F) ^ (j r).val := by
+  rw [problem_11_3_kronecker_entries]
+  refine Finset.prod_congr rfl fun r _ => ?_
+  simp only [P_fam]
+  rw [symPowerMatrix_diag_of_lower (d r) _ (trans_A_psi_zero_01 (t r)) (j r)]
+  rw [trans_A_psi_00, trans_A_psi_11]
+
+/-- Corollary (1b): `T_{\tilde{ψ} → B}` is lower triangular in lexicographic multi-index order. -/
+theorem corollary_transition_lower_triangular_tpsi_B {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    {i j : ∀ r : Fin m, Fin (d r + 1)} (hlex : toLex i < toLex j) :
+    (familyEigenbasis d t ht .B).repr (familyEigenbasis d t ht .tpsi j) i = 0 := by
+  rw [problem_11_3_kronecker_entries]
+  refine kronecker_lower_zero_of_lex d _ (fun r a b hab => ?_) hlex
+  exact symPowerMatrix_lower_zero (d r) _ (trans_B_tpsi_zero_01 (t r) (ht r).1) hab
+
+/-- Corollary (1b) diagonal entries: explicit nonzero diagonal of `T_{\tilde{ψ} → B}`. -/
+theorem corollary_transition_diag_tpsi_B {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    (j : ∀ r : Fin m, Fin (d r + 1)) :
+    (familyEigenbasis d t ht .B).repr (familyEigenbasis d t ht .tpsi j) j =
+      ∏ r : Fin m, ((t r + 1) / (2 * t r)) ^ (d r - (j r).val) * (-1 : F) ^ (j r).val := by
+  rw [problem_11_3_kronecker_entries]
+  refine Finset.prod_congr rfl fun r _ => ?_
+  simp only [P_fam]
+  rw [symPowerMatrix_diag_of_lower (d r) _ (trans_B_tpsi_zero_01 (t r) (ht r).1) (j r)]
+  rw [trans_B_tpsi_00 (t r) (ht r).1, trans_B_tpsi_11 (t r) (ht r).1]
+
+/-- Corollary (2a): `T_{\tilde{ψ} → A}` is upper triangular in lexicographic multi-index order. -/
+theorem corollary_transition_upper_triangular_tpsi_A {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    {i j : ∀ r : Fin m, Fin (d r + 1)} (hlex : toLex j < toLex i) :
+    (familyEigenbasis d t ht .A).repr (familyEigenbasis d t ht .tpsi j) i = 0 := by
+  rw [problem_11_3_kronecker_entries]
+  refine kronecker_upper_zero_of_lex d _ (fun r a b hab => ?_) hlex
+  exact symPowerMatrix_upper_zero (d r) _ (trans_A_tpsi_zero_10 (t r)) hab
+
+/-- Corollary (2a) diagonal entries: explicit nonzero diagonal of `T_{\tilde{ψ} → A}`. -/
+theorem corollary_transition_diag_tpsi_A {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    (j : ∀ r : Fin m, Fin (d r + 1)) :
+    (familyEigenbasis d t ht .A).repr (familyEigenbasis d t ht .tpsi j) j =
+      ∏ r : Fin m, (-(t r + 1) / 2) ^ (j r).val := by
+  rw [problem_11_3_kronecker_entries]
+  refine Finset.prod_congr rfl fun r _ => ?_
+  simp only [P_fam]
+  rw [symPowerMatrix_diag_of_upper (d r) _ (trans_A_tpsi_zero_10 (t r)) (j r)]
+  rw [trans_A_tpsi_00, trans_A_tpsi_11, one_pow, one_mul]
+
+/-- Corollary (2b): `T_{ψ → B}` is upper triangular in lexicographic multi-index order. -/
+theorem corollary_transition_upper_triangular_psi_B {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    {i j : ∀ r : Fin m, Fin (d r + 1)} (hlex : toLex j < toLex i) :
+    (familyEigenbasis d t ht .B).repr (familyEigenbasis d t ht .psi j) i = 0 := by
+  rw [problem_11_3_kronecker_entries]
+  refine kronecker_upper_zero_of_lex d _ (fun r a b hab => ?_) hlex
+  exact symPowerMatrix_upper_zero (d r) _ (trans_B_psi_zero_10 (t r) (ht r).1) hab
+
+/-- Corollary (2b) diagonal entries: explicit nonzero diagonal of `T_{ψ → B}`. -/
+theorem corollary_transition_diag_psi_B {m : ℕ} (d : Fin m → ℕ) (t : Fin m → F)
+    (ht : ∀ r : Fin m, t r ≠ 0 ∧ t r ≠ -1)
+    (j : ∀ r : Fin m, Fin (d r + 1)) :
+    (familyEigenbasis d t ht .B).repr (familyEigenbasis d t ht .psi j) j =
+      ∏ r : Fin m, (-(t r + 1) / (2 * t r)) ^ (j r).val := by
+  rw [problem_11_3_kronecker_entries]
+  refine Finset.prod_congr rfl fun r _ => ?_
+  simp only [P_fam]
+  rw [symPowerMatrix_diag_of_upper (d r) _ (trans_B_psi_zero_10 (t r) (ht r).1) (j r)]
+  rw [trans_B_psi_00 (t r) (ht r).1, trans_B_psi_11 (t r) (ht r).1, one_pow, one_mul]
+
+end MultiFactorTriangular
+
+end Triangularity
 
 end MultiFactor
 

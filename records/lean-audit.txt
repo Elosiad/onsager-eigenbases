@@ -1,4 +1,4 @@
-﻿# Lean 4 Audit Log: deep_01_onsager_eigenbases
+﻿# Lean 4 Audit Log: onsager-eigenbases
 
 - Audit Date: 2026-11-28
 - Lean Toolchain: leanprover/lean4:v4.30.0-rc2
@@ -10,19 +10,24 @@
 - Forbidden construct scan (`sorry`, `admit`, `axiom`, `opaque`, `unsafe`, `implemented_by`, `native_decide`, `partial`) across all `.lean` sources (excluding `.lake`): 0 matches
 
 ## 2. Core Theorems & Axiom Dependencies
-All audited declarations in `Audit.lean` depend exclusively on standard Lean 4 axioms `[propext, Classical.choice, Quot.sound]`:
+All 46 audited declarations in `Audit.lean` depend exclusively on standard Lean 4 axioms `[propext, Classical.choice, Quot.sound]`:
 - `OnsagerEigenbases.dolan_grady_A`, `OnsagerEigenbases.dolan_grady_B`
 - `OnsagerEigenbases.A_rec_eq`, `OnsagerEigenbases.B_rec_eq`, `OnsagerEigenbases.psi_rec_eq`, `OnsagerEigenbases.tilde_psi_rec_eq`
 - `OnsagerEigenbases.chi_A_zero`, `chi_B_zero`, `chi_A_succ`, `chi_B_succ`, `chi_psi_eq`, `chi_tilde_psi_eq`
 - `OnsagerEigenbases.isUnit_det_P_fam`, `OnsagerEigenbases.conj_P_fam_eq_H`
-- `OnsagerEigenbases.trans_A_B`, `trans_A_psi`, `trans_A_tpsi`, `trans_psi_tpsi`
+- `OnsagerEigenbases.trans_A_B`, `trans_A_psi`, `trans_A_tpsi`, `trans_B_psi`, `trans_B_tpsi`, `trans_psi_tpsi`
 - `OnsagerEigenbases.nc1_t_neg_one_collapse`, `OnsagerEigenbases.nc2_nilpotent_element`
 - `OnsagerEigenbases.symBasis_linearIndependent`, `symBasis_span`, `symDeriv_H_symBasis`, `symDeriv_equivariant`
+- `OnsagerEigenbases.symPowerMatrix_upper_zero`, `symPowerMatrix_lower_zero`, `symPowerMatrix_diag_of_upper`, `symPowerMatrix_diag_of_lower`
 - `OnsagerEigenbases.multiSymBasis_linearIndependent`, `multiSymBasis_span`, `multiGL_sym_mul`, `multiDeriv_equivariant`
 - `OnsagerEigenbases.problems_11_1_and_11_2`
 - `OnsagerEigenbases.onsagerOp_toMatrix_diagonal`
 - `OnsagerEigenbases.problem_11_3_transition_operator`
 - `OnsagerEigenbases.problem_11_3_kronecker_entries`
+- `OnsagerEigenbases.corollary_transition_lower_triangular_psi_A`, `corollary_transition_diag_psi_A`
+- `OnsagerEigenbases.corollary_transition_lower_triangular_tpsi_B`, `corollary_transition_diag_tpsi_B`
+- `OnsagerEigenbases.corollary_transition_upper_triangular_tpsi_A`, `corollary_transition_diag_tpsi_A`
+- `OnsagerEigenbases.corollary_transition_upper_triangular_psi_B`, `corollary_transition_diag_psi_B`
 
 ## 3. Faithfulness & External Assumptions Check
 - Scope & quantifiers: Formalized over arbitrary `[Field F] [CharZero F]`, `m : Nat`, `d : Fin m -> Nat`, `t : Fin m -> F` with `t r != 0` and `t r != -1`, and arbitrary `alpha, alpha_star : F`, which strictly covers the paper's algebraically closed char-0 setting (`d_r >= 1`, `t_r != 0, +/-1`).

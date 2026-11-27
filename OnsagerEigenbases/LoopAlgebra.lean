@@ -441,6 +441,96 @@ theorem trans_psi_tpsi (t : F) (htm1 : t ≠ -1) :
     simp [P_tpsi] <;>
     field_simp [ht1] <;> ring
 
+theorem trans_B_psi [CharZero F] (t : F) (ht : t ≠ 0) :
+    (P_B t)⁻¹ * P_psi t =
+      (2 * t)⁻¹ • !![2 * t, t - 1; 0, -(t + 1)] := by
+  rw [P_B_inv_eq t ht]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [P_psi] <;>
+    field_simp [ht] <;> ring
+
+theorem trans_B_tpsi [CharZero F] (t : F) (ht : t ≠ 0) :
+    (P_B t)⁻¹ * P_tpsi t =
+      (2 * t)⁻¹ • !![t + 1, 0; 1 - t, -2 * t] := by
+  rw [P_B_inv_eq t ht]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [P_tpsi] <;>
+    field_simp [ht] <;> ring
+
+/-! ### Triangularity and Diagonal Entries of 2×2 Transition Generators -/
+
+lemma trans_A_psi_zero_01 [CharZero F] (t : F) :
+    ((P_A : Matrix (Fin 2) (Fin 2) F)⁻¹ * P_psi t) 0 1 = 0 := by
+  rw [trans_A_psi]
+  simp
+
+lemma trans_B_tpsi_zero_01 [CharZero F] (t : F) (ht : t ≠ 0) :
+    ((P_B t)⁻¹ * P_tpsi t) 0 1 = 0 := by
+  rw [trans_B_tpsi t ht]
+  simp
+
+lemma trans_A_tpsi_zero_10 [CharZero F] (t : F) :
+    ((P_A : Matrix (Fin 2) (Fin 2) F)⁻¹ * P_tpsi t) 1 0 = 0 := by
+  rw [trans_A_tpsi]
+  simp
+
+lemma trans_B_psi_zero_10 [CharZero F] (t : F) (ht : t ≠ 0) :
+    ((P_B t)⁻¹ * P_psi t) 1 0 = 0 := by
+  rw [trans_B_psi t ht]
+  simp
+
+lemma trans_A_psi_00 [CharZero F] (t : F) :
+    ((P_A : Matrix (Fin 2) (Fin 2) F)⁻¹ * P_psi t) 0 0 = (t + 1) / 2 := by
+  rw [trans_A_psi]
+  simp [div_eq_inv_mul]
+
+lemma trans_A_psi_11 [CharZero F] (t : F) :
+    ((P_A : Matrix (Fin 2) (Fin 2) F)⁻¹ * P_psi t) 1 1 = -1 := by
+  rw [trans_A_psi]
+  simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+    smul_eq_mul]
+  field_simp
+
+lemma trans_B_tpsi_00 [CharZero F] (t : F) (ht : t ≠ 0) :
+    ((P_B t)⁻¹ * P_tpsi t) 0 0 = (t + 1) / (2 * t) := by
+  rw [trans_B_tpsi t ht]
+  simp [div_eq_inv_mul]
+
+lemma trans_B_tpsi_11 [CharZero F] (t : F) (ht : t ≠ 0) :
+    ((P_B t)⁻¹ * P_tpsi t) 1 1 = -1 := by
+  rw [trans_B_tpsi t ht]
+  simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+    smul_eq_mul]
+  field_simp [ht]
+
+lemma trans_A_tpsi_00 [CharZero F] (t : F) :
+    ((P_A : Matrix (Fin 2) (Fin 2) F)⁻¹ * P_tpsi t) 0 0 = 1 := by
+  rw [trans_A_tpsi]
+  simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val_zero, smul_eq_mul]
+  field_simp
+
+lemma trans_A_tpsi_11 [CharZero F] (t : F) :
+    ((P_A : Matrix (Fin 2) (Fin 2) F)⁻¹ * P_tpsi t) 1 1 = -(t + 1) / 2 := by
+  rw [trans_A_tpsi]
+  simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+    smul_eq_mul]
+  field_simp
+
+lemma trans_B_psi_00 [CharZero F] (t : F) (ht : t ≠ 0) :
+    ((P_B t)⁻¹ * P_psi t) 0 0 = 1 := by
+  rw [trans_B_psi t ht]
+  simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val_zero, smul_eq_mul]
+  field_simp [ht]
+
+lemma trans_B_psi_11 [CharZero F] (t : F) (ht : t ≠ 0) :
+    ((P_B t)⁻¹ * P_psi t) 1 1 = -(t + 1) / (2 * t) := by
+  rw [trans_B_psi t ht]
+  simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+    smul_eq_mul]
+  field_simp [ht]
+
 /-! ### Negative Controls -/
 
 /-- NC1: At `t = -1`, `A_0 + B_0(-1) = 0` and `ψ_1(-1) = 0` (reducible collapse). -/
