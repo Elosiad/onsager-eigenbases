@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
+\usepackage[section]{placeins}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{hyperref}
@@ -32,7 +33,7 @@
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\ev}{\operatorname{ev}}
 
-\title{\textbf{Universal Diagonalizability, Common Eigenbases, and Transition Matrices for Four Recursive Bases of the Onsager Lie Algebra}}
+\title{\textbf{Common Eigenbases and Transition Matrices for Four Recursive Families in the Onsager Lie Algebra}}
 \author{Yuxuan Wan\thanks{Email: \href{mailto:12310325@mail.sustech.edu.cn}{\texttt{12310325@mail.sustech.edu.cn}}.}\\
 \small Department of Mathematics, Southern University of Science and Technology}
 \date{November 28, 2026}
@@ -41,9 +42,11 @@
 \maketitle
 
 \begin{abstract}
-In \texttt{arXiv:2611.28581v1}, Jae-Ho Lee constructed four recursive families $\{A_k\}_{k\in\mathbb{N}}$, $\{B_k\}_{k\in\mathbb{N}}$, $\{\psi_{k+1}\}_{k\in\mathbb{N}}$, and $\{\tilde\psi_{k+1}\}_{k\in\mathbb{N}}$ forming bases of the Onsager Lie algebra $\Oalg$, and posed three open problems (Problems~11.1, 11.2(i)--(iv), and~11.3) asking which of these elements are diagonalizable on an arbitrary finite-dimensional irreducible $\Oalg$-module $V$, what explicit common eigenbases they admit, and what transition matrices relate those bases.
+In \texttt{arXiv:2611.28581v1}, Jae-Ho Lee introduced four recursive families in the Onsager Lie algebra and posed Problems~11.1--11.3 concerning their diagonalizability, common eigenbases, and transition matrices on finite-dimensional irreducible modules.
 
-We resolve all three problems completely and constructively over any algebraically closed field $\F$ of characteristic~$0$. Using the Roan--Date--Roan--Hartwig classification $V \cong \F_{\alpha,\alpha^*} \otimes \bigotimes_{r=1}^m V_{d_r}(t_r)$, we show that every element in all four families is universally diagonalizable on every finite-dimensional irreducible $\Oalg$-module $V$. For each family $X \in \{A, B, \psi, \tilde\psi\}$, its image under evaluation $\ev_t \circ \xi$ factors as a $k$-dependent scalar times a $k$-independent matrix $M_X(t) \in \sltwo(\F)$ that is conjugated to $H = \diag(1,-1)$ by an explicit $2\times 2$ matrix $P_X(t) \in \mathrm{GL}_2(\F)$. Lifting via $\Sym^{d_r}(P_X(t_r))$ yields explicit $k$-independent common eigenbases $\{\mathbf{v}^{(X)}_{\mathbf{j}}\}$, exact closed-form rational spectra, Kronecker-product transition matrices $T_{X\to Y} = \bigotimes_{r=1}^m \Sym^{d_r}(P_Y(t_r)^{-1} P_X(t_r))$, and lexicographic triangularity with explicit nonzero diagonal entries for four distinguished transition pairs. Taking the classical irreducible-module classification as an external literature premise, all loop-algebra identities, symmetric-power lifts, common eigenbases, Kronecker transition factorizations, triangular/diagonal specializations, and negative controls on the explicit evaluation-module realization are formally verified in Lean~4 (zero \texttt{sorry}, standard axioms only), while the general binomial-sum entry formula for $\Sym^d(P)$ is proved analytically and cross-checked symbolically in SymPy.
+We resolve all three problems completely over algebraically closed fields of characteristic zero. Using the classical classification of finite-dimensional irreducible Onsager modules as twisted tensor products of evaluation modules, we show that every element of all four families is universally diagonalizable on every such module. Explicit diagonalizations of their two-dimensional evaluation representations lift through symmetric powers and tensor products to yield recursion-index-independent common eigenbases, closed-form rational spectra, and Kronecker-product transition matrices. We further establish lexicographic lower or upper triangularity for four distinguished families of transitions, together with explicit nonzero diagonal entries.
+
+The results on the explicit twisted evaluation-module model, together with negative controls, are formally verified in Lean~4 (with zero \texttt{sorry} and standard axioms only). The external classification theorem for irreducible modules is not formalized in Lean~4, while the general binomial-sum formula for symmetric-power matrix entries is proved analytically and checked symbolically using SymPy.
 \end{abstract}
 
 \noindent\textbf{2020 Mathematics Subject Classification.} Primary 17B65, 17B10; Secondary 05E10, 15A21, 82B23, 68V20.\par\smallskip
@@ -69,7 +72,7 @@ In Section~11 of~\cite{Lee2026Onsager}, for an arbitrary finite-dimensional irre
   \item \textbf{Problem~11.3:} Determine the transition matrices between these four eigenbases.
 \end{itemize}
 
-By the classification of finite-dimensional irreducible $\Oalg$-modules~\cite{Roan1991Onsager,DateRoan2000Quotients,Hartwig2007Tetrahedron}, every finite-dimensional irreducible $\Oalg$-module $V$ over $\F$ is isomorphic to a twisted tensor product of $\sltwo$-evaluation modules:
+By the classification of finite-dimensional irreducible $\Oalg$-modules~\cite{Roan1991Onsager,DateRoan2000Quotients,Hartwig2007Tetrahedron,NeherSavageSenesi2012EMA}, every finite-dimensional irreducible $\Oalg$-module $V$ over $\F$ is isomorphic to a twisted tensor product of $\sltwo$-evaluation modules:
 \begin{equation}\label{eq:module-class}
 V \cong \F_{\alpha,\alpha^*} \otimes \bigotimes_{r=1}^{m} V_{d_r}(t_r),
 \end{equation}
@@ -237,23 +240,6 @@ By definition of $\Sym^d(P)$ on $(\F^2)^{\otimes d}$, evaluating $\Sym^d(P)(e_j^
 Grouping the tuples $\mathbf{u}$ of Hamming weight $j$ by the number $k$ of ones occurring among the $i$ coordinates where $w_{i,s} = 1$, there are $\binom{i}{k}$ choices on those coordinates and $\binom{d-i}{j-k}$ choices for the remaining $j-k$ ones among the $d-i$ coordinates where $w_{i,s} = 0$. The index $k$ ranges over $\max(0, i+j-d) \le k \le \min(i,j)$, and each such $\mathbf{u}$ contributes $a^{d-i-j+k} b^{j-k} c^{i-k} (d')^k$, proving~\eqref{eq:sym-entry}. Part~\textup{(i)} follows because $\max(0, i+j-d) = \min(i,j)$ when $i \in \{0,d\}$ or $j \in \{0,d\}$. When $c = 0$, the factor $c^{i-k}$ vanishes unless $k = i$, which is impossible if $i > j$ and forces $k = i$ when $i \le j$, yielding~\textup{(ii)}. Symmetrically, when $b = 0$, $b^{j-k}$ vanishes unless $k = j$, giving~\textup{(iii)}. Setting $i=j$ gives $a^{d-i}(d')^i$, which is unaffected by~\eqref{eq:basis-sim}.
 \end{proof}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[node distance=2.6cm, >=Stealth, thick]
-  \node (V1) {$V$};
-  \node (V2) [right=3.4cm of V1] {$V$};
-  \node (V3) [below=1.8cm of V1] {$V$};
-  \node (V4) [right=3.4cm of V3] {$V$};
-  \draw[->] (V1) -- node[above] {$\rho_W(H\text{-weights})$} (V2);
-  \draw[->] (V3) -- node[below] {$\rho_W(X_k)$} (V4);
-  \draw[->] (V1) -- node[left] {$\bigotimes_r \Sym^{d_r}(P_X(t_r))$} (V3);
-  \draw[->] (V2) -- node[right] {$\bigotimes_r \Sym^{d_r}(P_X(t_r))$} (V4);
-  \draw[->, dashed, bend left=20] (V3) to node[left, xshift=-4pt] {} (V1);
-\end{tikzpicture}
-\caption{Equivariant conjugation of the multi-factor action $\rho_W(X_k)$ to a diagonal weight operator.}
-\label{fig:equivariance}
-\end{figure}
-
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 If $m = 0$, $V = \F_{\alpha,\alpha^*}$ is $1$-dimensional and the result follows from Lemma~\ref{lem:1d-twist}. Assume $m \ge 1$ and write $W = \bigotimes_{r=1}^m V_{d_r}(t_r)$. By the Lie algebra tensor product rule,
 \[
@@ -273,25 +259,21 @@ G_Y^{-1} G_X = \Bigl(\bigotimes_{r=1}^m \Sym^{d_r}(P_Y(t_r))^{-1}\Bigr)\Bigl(\bi
 establishing the Kronecker factorization $T_{X\to Y}$. Explicit evaluation of $P_Y(t)^{-1} P_X(t)$ completes the proof.
 \end{proof}
 
-\begin{table}[t]
+\begin{figure}[htbp]
 \centering
-\caption{Closed-form $2\times 2$ transition generators $P_Y(t)^{-1} P_X(t)$ for all six off-diagonal pairs.}
-\label{tab:transitions}
-\smallskip
-{\renewcommand{\arraystretch}{1.4}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Transition $X \to Y$ & $P_Y(t)^{-1} P_X(t)$ & Structure ($t \in \F^\times \setminus \{\pm 1\}$) \\
-\midrule
-$B \to A$ & $P_A^{-1} P_B(t) = \dfrac{1}{2}\begin{pmatrix} t+1 & t-1 \\ t-1 & t+1 \end{pmatrix}$ & Non-triangular \\[10pt]
-$\psi \to A$ & $P_A^{-1} P_\psi(t) = \dfrac{1}{2}\begin{pmatrix} t+1 & 0 \\ t-1 & -2 \end{pmatrix}$ & Lower triangular \\[10pt]
-$\tilde\psi \to A$ & $P_A^{-1} P_{\tilde\psi}(t) = \dfrac{1}{2}\begin{pmatrix} 2 & 1-t \\ 0 & -(t+1) \end{pmatrix}$ & Upper triangular \\[10pt]
-$\psi \to B$ & $P_B(t)^{-1} P_\psi(t) = \dfrac{1}{2t}\begin{pmatrix} 2t & t-1 \\ 0 & -(t+1) \end{pmatrix}$ & Upper triangular \\[10pt]
-$\tilde\psi \to B$ & $P_B(t)^{-1} P_{\tilde\psi}(t) = \dfrac{1}{2t}\begin{pmatrix} t+1 & 0 \\ 1-t & -2t \end{pmatrix}$ & Lower triangular \\[10pt]
-$\tilde\psi \to \psi$ & $P_\psi(t)^{-1} P_{\tilde\psi}(t) = \dfrac{1}{t+1}\begin{pmatrix} 2 & 1-t \\ t-1 & 2t \end{pmatrix}$ & Non-triangular \\
-\bottomrule
-\end{tabular}}
-\end{table}
+\begin{tikzpicture}[node distance=2.6cm, >=Stealth, thick]
+  \node (W1) {$W$};
+  \node (W2) [right=4.2cm of W1] {$W$};
+  \node (W3) [below=2.0cm of W1] {$W$};
+  \node (W4) [right=4.2cm of W3] {$W$};
+  \draw[->] (W1) -- node[above] {$\rho_W^{(H)}(X_k)$} (W2);
+  \draw[->] (W3) -- node[below] {$\rho_W(X_k)$} (W4);
+  \draw[->] (W1) -- node[left] {$G_X = \bigotimes_{r=1}^m \Sym^{d_r}(P_X(t_r))$} (W3);
+  \draw[->] (W2) -- node[right] {$G_X$} (W4);
+\end{tikzpicture}
+\caption{Equivariant conjugation on $W = \bigotimes_{r=1}^m V_{d_r}(t_r)$ relating $\rho_W(X_k)$ to the diagonal $H$-weight operator $\rho_W^{(H)}(X_k) := \sum_{r=1}^m c^{(X)}(k,t_r)\, I \otimes \cdots \otimes \rho_{d_r}(H) \otimes \cdots \otimes I$ via the invertible map $G_X = \bigotimes_{r=1}^m \Sym^{d_r}(P_X(t_r))$, so that $G_X^{-1} \rho_W(X_k) G_X = \rho_W^{(H)}(X_k)$.}
+\label{fig:equivariance}
+\end{figure}
 
 \begin{corollary}[Triangular Transition Matrices and Diagonal Entries]\label{cor:triangular}
 Order the multi-index set $\prod_{r=1}^m \{0,\dots,d_r\}$ lexicographically: $\mathbf{i} <_{\mathrm{lex}} \mathbf{j}$ if and only if there exists $r_0 \in \{1,\dots,m\}$ with $i_r = j_r$ for all $r < r_0$ and $i_{r_0} < j_{r_0}$. Under this ordering, for $t_1,\dots,t_m \in \F^\times \setminus \{\pm 1\}$:
@@ -315,21 +297,41 @@ If each $M_r$ ($1 \le r \le m$) is lower triangular, i.e., $(M_r)_{i_r, j_r} = 0
 By Table~\ref{tab:transitions}, the generators $P_A^{-1} P_\psi(t_r)$ and $P_B(t_r)^{-1} P_{\tilde\psi}(t_r)$ are lower triangular, whereas $P_A^{-1} P_{\tilde\psi}(t_r)$ and $P_B(t_r)^{-1} P_\psi(t_r)$ are upper triangular. Proposition~\ref{prop:sym-entries}\textup{(ii)--(iii)} shows that $\Sym^{d_r}(-)$ preserves triangularity and gives diagonal entries $a_r^{d_r - j_r} (d'_r)^{j_r}$. Substituting the $(0,0)$ and $(1,1)$ entries of Table~\ref{tab:transitions} into the Kronecker factorization of Theorem~\ref{thm:main}(3) yields the stated diagonal formulas, all of which are nonzero since $t_r \notin \{0, -1\}$.
 \end{proof}
 
+\begin{table}[htbp]
+\centering
+\caption{Closed-form $2\times 2$ transition generators $P_Y(t)^{-1} P_X(t)$ for all six off-diagonal pairs.}
+\label{tab:transitions}
+\smallskip
+{\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Transition $X \to Y$ & $P_Y(t)^{-1} P_X(t)$ & Structure ($t \in \F^\times \setminus \{\pm 1\}$) \\
+\midrule
+$B \to A$ & $P_A^{-1} P_B(t) = \dfrac{1}{2}\begin{pmatrix} t+1 & t-1 \\ t-1 & t+1 \end{pmatrix}$ & Non-triangular \\[10pt]
+$\psi \to A$ & $P_A^{-1} P_\psi(t) = \dfrac{1}{2}\begin{pmatrix} t+1 & 0 \\ t-1 & -2 \end{pmatrix}$ & Lower triangular \\[10pt]
+$\tilde\psi \to A$ & $P_A^{-1} P_{\tilde\psi}(t) = \dfrac{1}{2}\begin{pmatrix} 2 & 1-t \\ 0 & -(t+1) \end{pmatrix}$ & Upper triangular \\[10pt]
+$\psi \to B$ & $P_B(t)^{-1} P_\psi(t) = \dfrac{1}{2t}\begin{pmatrix} 2t & t-1 \\ 0 & -(t+1) \end{pmatrix}$ & Upper triangular \\[10pt]
+$\tilde\psi \to B$ & $P_B(t)^{-1} P_{\tilde\psi}(t) = \dfrac{1}{2t}\begin{pmatrix} t+1 & 0 \\ 1-t & -2t \end{pmatrix}$ & Lower triangular \\[10pt]
+$\tilde\psi \to \psi$ & $P_\psi(t)^{-1} P_{\tilde\psi}(t) = \dfrac{1}{t+1}\begin{pmatrix} 2 & 1-t \\ t-1 & 2t \end{pmatrix}$ & Non-triangular \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \begin{remark}[Relation to Tridiagonal Pairs and Split Decompositions]
-The invertible triangular transition matrices in Corollary~\ref{cor:triangular} are structurally reminiscent of the flags and split decompositions arising in the theory of tridiagonal pairs~\cite{Hartwig2007Tetrahedron,Lee2026Onsager}. For generic parameters $t_r \in \F^\times \setminus \{\pm 1\}$, the remaining pairs ($B \to A$, $\tilde\psi \to \psi$, and their inverses) yield non-triangular mixed transitions, while special parameter choices may cause additional entries to vanish. Krawtchouk-type polynomial transforms provide a natural algebraic lens for these mixed transitions, as seen in the symmetric $2\times 2$ structure of $P_A^{-1}P_B(t)$ and $P_\psi(t)^{-1}P_{\tilde\psi}(t)$. Establishing a precise equivalence between the explicit eigenbases constructed here and the split decompositions of finite-dimensional irreducible $\Oalg$-modules remains an interesting direction for future work.
+The invertible triangular transition matrices in Corollary~\ref{cor:triangular} are structurally reminiscent of the flags and split decompositions arising in the theory of tridiagonal pairs~\cite{Hartwig2007Tetrahedron,Lee2026Onsager}. For generic parameters $t_r \in \F^\times \setminus \{\pm 1\}$, the remaining pairs ($B \to A$, $\tilde\psi \to \psi$, and their inverses) yield non-triangular mixed transitions, while special parameter choices may cause additional entries to vanish. Krawtchouk-type polynomial transforms provide a natural algebraic lens for these mixed transitions, as reflected in the explicit $2\times 2$ mixed generators $P_A^{-1}P_B(t)$ (which is symmetric) and $P_\psi(t)^{-1}P_{\tilde\psi}(t)$ (which is non-symmetric, having distinct diagonal entries and opposite off-diagonal entries for $t \neq 1$). Establishing a precise equivalence between the explicit eigenbases constructed here and the split decompositions of finite-dimensional irreducible $\Oalg$-modules remains an interesting direction for future work.
 \end{remark}
 
 \section{Negative Controls and Concrete Verification}
 
 \begin{example}[Non-Thin Twisted Tensor Module]\label{ex:dim6}
-Take $\F = \mathbb{C}$, $m=2$, $(d_1,d_2)=(1,2)$, $(t_1,t_2)=(2,3)$, and $(\alpha,\alpha^*)=(1/3,-1/5)$, so $\dim V = 6$, $z_1 = 5/4$, $z_2 = 5/3$. Both symbolic SymPy computation (\texttt{verify.py}) and Lean~4 confirm that for all four families $X \in \{A,B,\psi,\tilde\psi\}$ and $k=0,1,2,3$, the $k$-independent basis matrices $G_X = \Sym^1(P_X(2)) \otimes \Sym^2(P_X(3))$ diagonalize $\rho_V(X_k)$ with exact rational spectra, and all $16$ transition matrices $G_Y^{-1} G_X$ match $\Sym^1(P_Y(2)^{-1} P_X(2)) \otimes \Sym^2(P_Y(3)^{-1} P_X(3))$.
+Take $\F = \mathbb{C}$, $m=2$, $(d_1,d_2)=(1,2)$, $(t_1,t_2)=(2,3)$, and $(\alpha,\alpha^*)=(1/3,-1/5)$, so $\dim V = 6$, $z_1 = 5/4$, $z_2 = 5/3$. Exact symbolic computation (\texttt{verify.py}) explicitly checks this $6$-dimensional instance for all four families $X \in \{A,B,\psi,\tilde\psi\}$ and $k=0,1,2,3$, illustrating the general Lean~4 theorems: the $k$-independent basis matrices $G_X = \Sym^1(P_X(2)) \otimes \Sym^2(P_X(3))$ diagonalize $\rho_V(X_k)$ with exact rational spectra, and all $16$ transition matrices $G_Y^{-1} G_X$ match $\Sym^1(P_Y(2)^{-1} P_X(2)) \otimes \Sym^2(P_Y(3)^{-1} P_X(3))$.
 \end{example}
 
 \begin{remark}[Negative Controls]
 Two structural boundaries confirm the necessity of our hypotheses:
 \begin{enumerate}[label=\textbf{NC\arabic*:},leftmargin=3.2em]
   \item \emph{Singular parameter $t=-1$:} At $t=-1$, $M_A + M_B(-1) = 0$ and $\psi_1(-1) = 0$, so $V_1(-1)$ collapses to a reducible module and is excluded from~\eqref{eq:module-class}.
-  \item \emph{Non-diagonalizable elements in $\Oalg$:} Outside the four families, for $t \in \F^\times \setminus \{\pm 1\}$ with $i^2 = -1$, the element $X_{\mathrm{bad}} = A + \frac{i}{t - t^{-1}}[A,B] \in \Oalg$ satisfies $X_{\mathrm{bad}} \neq 0$ and $X_{\mathrm{bad}}^2 = 0$ on $V_1(t)$, proving that $\Oalg$ itself contains nonzero nilpotent (non-diagonalizable) operators.
+  \item \emph{Non-diagonalizable elements in $\Oalg$:} Outside the four families, for $t \in \F^\times \setminus \{\pm 1\}$ and $i \in \F$ with $i^2 = -1$, the element $X_{\mathrm{bad}} := A + \frac{i}{t - t^{-1}}[A,B] \in \Oalg$ acts on the $2$-dimensional irreducible module $V_1(t)$ by the matrix $\rho_{V_1(t)}(X_{\mathrm{bad}}) = \ev_t(\xi(X_{\mathrm{bad}})) \in \mathrm{End}(V_1(t))$, which satisfies $\rho_{V_1(t)}(X_{\mathrm{bad}}) \neq 0$ and $\rho_{V_1(t)}(X_{\mathrm{bad}})^2 = 0$. Thus $\rho_{V_1(t)}(X_{\mathrm{bad}})$ is a nonzero nilpotent (hence non-diagonalizable) linear operator on $V_1(t)$, showing that universal diagonalizability on finite-dimensional irreducible $\Oalg$-modules is specific to the four families rather than holding for arbitrary elements of $\Oalg$.
 \end{enumerate}
 \end{remark}
 
@@ -338,13 +340,13 @@ Two structural boundaries confirm the necessity of our hypotheses:
 \paragraph{Verification Scope and External Premises.}
 To state the formalization boundary precisely, we distinguish between external literature premises and machine-checked results on our explicit representation model:
 \begin{itemize}[leftmargin=2em]
-  \item \emph{External literature premises:} The classical Roan--Date--Roan--Hartwig classification of finite-dimensional irreducible $\Oalg$-modules ($V \cong \F_{\alpha,\alpha^*} \otimes \bigotimes_{r=1}^m V_{d_r}(t_r)$)~\cite{Roan1991Onsager,DateRoan2000Quotients,Hartwig2007Tetrahedron} and the abelianization quotient reduction from the abstract universal presentation of $\Oalg$ to the twisted evaluation realization are cited from the literature rather than derived inside Lean~4.
+  \item \emph{External literature premises:} The classical classification of finite-dimensional irreducible $\Oalg$-modules ($V \cong \F_{\alpha,\alpha^*} \otimes \bigotimes_{r=1}^m V_{d_r}(t_r)$)~\cite{Roan1991Onsager,DateRoan2000Quotients,Hartwig2007Tetrahedron,NeherSavageSenesi2012EMA} and the abelianization quotient reduction from the abstract universal presentation of $\Oalg$ to the twisted evaluation realization are cited from the literature rather than derived inside Lean~4.
   \item \emph{Formally verified in Lean~4:} Over an arbitrary field \texttt{F} of characteristic~$0$ (\texttt{[Field F] [CharZero F]}), arbitrary \texttt{m : $\mathbb{N}$}, \texttt{d : Fin m $\to$ $\mathbb{N}$}, \texttt{t : Fin m $\to$ F} with $t_r \notin \{0, -1\}$ (which in particular covers all $t_r \in \F^\times \setminus \{\pm 1\}$; only the irreducibility premise and NC2 require $t_r \neq 1$), and arbitrary $\alpha, \alpha^* \in \F$, Lean~4 verifies: the Dolan--Grady relations and recursive closed forms; the $1$-dimensional character twist; the $2\times 2$ conjugations and all six pairwise transition matrices; $\mathrm{GL}_2$-equivariance and functoriality on $\Sym^d(\F^2)$ and $\bigotimes_{r=1}^m \Sym^{d_r}(\F^2)$; the multi-factor common eigenbases, diagonal matrix forms, and exact eigenvalues (Theorem~\ref{thm:main}(1)--(2)); the Kronecker-product transition operators and entrywise factorization (Theorem~\ref{thm:main}(3)); single-factor and lexicographic multi-factor triangularity with explicit diagonal entries (the triangular zero-entry and diagonal-entry specializations of Proposition~\ref{prop:sym-entries}(ii)--(iii), together with Corollary~\ref{cor:triangular}); and the negative controls NC1--NC2.
   \item \emph{Analytic and symbolic checks:} The general binomial-sum matrix entry formula~\eqref{eq:sym-entry} (including the boundary formulas in Proposition~\ref{prop:sym-entries}(i) and the off-diagonal binomial entries in Proposition~\ref{prop:sym-entries}(ii)--(iii)) and the diagonal similarity~\eqref{eq:basis-sim} to the polynomial monomial basis are proved analytically in Proposition~\ref{prop:sym-entries} and verified by exact symbolic computation in SymPy (\texttt{verify.py}) for $d = 1,2,3,4$, alongside the $6$-dimensional concrete module test in Example~\ref{ex:dim6}.
 \end{itemize}
 
 \paragraph{Theorem-to-Lean Correspondence and Reproducibility.}
-Table~\ref{tab:lean-map} maps the main mathematical results in this note to their Lean~4 declarations in \texttt{OnsagerEigenbases/\allowbreak LoopAlgebra.lean} and \texttt{OnsagerEigenbases/\allowbreak TensorEigenbasis.lean}. The development targets the Lean toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.30.0-rc2} and Mathlib commit
+Table~\ref{tab:lean-map} maps the main mathematical results in this note to their Lean~4 declarations; all listed declarations reside in either \texttt{OnsagerEigenbases/\allowbreak LoopAlgebra.lean} or \texttt{OnsagerEigenbases/\allowbreak TensorEigenbasis.lean} and are audited by \texttt{Audit.lean}. The development uses the Lean~4 toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.30.0-\allowbreak rc2} and Mathlib commit
 \begin{center}
 \texttt{dd8018895f7ab7c4c48a71aaf598b0675f228033}.
 \end{center}
@@ -355,36 +357,39 @@ Local verification is reproduced via
 \end{center}
 together with \texttt{python verify.py}. The file \texttt{Audit.lean} imports \texttt{OnsagerEigenbases} and executes \texttt{\#check} and \texttt{\#print axioms} on all $46$ core declarations, confirming zero errors, zero warnings, zero \texttt{sorry}/\texttt{admit}/custom axioms, and dependence exclusively on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. The formalization and symbolic scripts are maintained in the companion repository \url{https://github.com/Elosiad/onsager-eigenbases}.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
-\caption{Correspondence between paper results and Lean~4 declarations (all depending only on \texttt{[propext, Classical.choice, Quot.sound]}).}
+\caption{Correspondence between paper results and Lean~4 declarations (audited by \texttt{Audit.lean}, depending only on \texttt{[propext, Classical.choice, Quot.sound]}).}
 \label{tab:lean-map}
 \smallskip
-{\scriptsize
-\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.49\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} @{}}
+{\scriptsize\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.69\textwidth} @{}}
 \toprule
-Paper result & Lean declaration(s) & Source file \\
+Paper result & Lean declaration(s) \\
 \midrule
-Dolan--Grady relations~\eqref{eq:dolan-grady} & \texttt{dolan\_grady\_A}, \texttt{dolan\_grady\_B} & \texttt{LoopAlgebra.lean} \\[2pt]
-Lemma~\ref{lem:1d-twist} (1D twist) & \texttt{chi\_A\_zero}, \texttt{chi\_B\_zero}, \texttt{chi\_A\_succ}, \texttt{chi\_B\_succ}, \texttt{chi\_psi\_eq}, \texttt{chi\_tilde\_psi\_eq} & \texttt{LoopAlgebra.lean} \\[2pt]
-Lemma~\ref{lem:closed-form} (Closed forms) & \texttt{A\_rec\_eq}, \texttt{B\_rec\_eq}, \texttt{psi\_rec\_eq}, \texttt{tilde\_psi\_rec\_eq} & \texttt{LoopAlgebra.lean} \\[2pt]
-Lemma~\ref{lem:2x2-conj} ($2\times 2$ conj.) & \texttt{isUnit\_det\_P\_fam}, \texttt{conj\_P\_fam\_eq\_H} & \texttt{LoopAlgebra.lean} \\[2pt]
-Table~\ref{tab:transitions} ($2\times 2$ transitions) & \texttt{trans\_A\_B}, \texttt{trans\_A\_psi}, \texttt{trans\_A\_tpsi}, \texttt{trans\_B\_psi}, \texttt{trans\_B\_tpsi}, \texttt{trans\_psi\_tpsi} & \texttt{LoopAlgebra.lean} \\[2pt]
-Section~3(a)--(c) ($\Sym^d$ basis/action) & \texttt{symBasis\_linearIndependent}, \texttt{symBasis\_span}, \texttt{symDeriv\_H\_symBasis}, \texttt{symDeriv\_equivariant} & \texttt{TensorEigenbasis.lean} \\[2pt]
-Prop.~\ref{prop:sym-entries}(ii)--(iii) (zero \& diag.\ entries) & \texttt{symPowerMatrix\_upper\_zero}, \texttt{symPowerMatrix\_lower\_zero}, \texttt{symPowerMatrix\_diag\_of\_upper}, \texttt{symPowerMatrix\_diag\_of\_lower} & \texttt{TensorEigenbasis.lean} \\[2pt]
-Multi-factor basis/equivariance & \texttt{multiSymBasis\_linearIndependent}, \texttt{multiSymBasis\_span}, \texttt{multiGL\_sym\_mul}, \texttt{multiDeriv\_equivariant} & \texttt{TensorEigenbasis.lean} \\[2pt]
-Theorem~\ref{thm:main}(1)--(2) (Probs.~11.1--11.2) & \texttt{problems\_11\_1\_and\_11\_2}, \texttt{onsagerOp\_toMatrix\_diagonal} & \texttt{TensorEigenbasis.lean} \\[2pt]
-Theorem~\ref{thm:main}(3) (Problem~11.3) & \texttt{problem\_11\_3\_transition\_operator}, \texttt{problem\_11\_3\_kronecker\_entries} & \texttt{TensorEigenbasis.lean} \\[2pt]
-Corollary~\ref{cor:triangular}(1) (Lower triang.) & \texttt{corollary\_transition\_lower\_triangular\_psi\_A}, \texttt{corollary\_transition\_diag\_psi\_A}, \texttt{corollary\_transition\_lower\_triangular\_tpsi\_B}, \texttt{corollary\_transition\_diag\_tpsi\_B} & \texttt{TensorEigenbasis.lean} \\[2pt]
-Corollary~\ref{cor:triangular}(2) (Upper triang.) & \texttt{corollary\_transition\_upper\_triangular\_tpsi\_A}, \texttt{corollary\_transition\_diag\_tpsi\_A}, \texttt{corollary\_transition\_upper\_triangular\_psi\_B}, \texttt{corollary\_transition\_diag\_psi\_B} & \texttt{TensorEigenbasis.lean} \\[2pt]
-Negative controls NC1--NC2 & \texttt{nc1\_t\_neg\_one\_collapse}, \texttt{nc2\_nilpotent\_element} & \texttt{LoopAlgebra.lean} \\
+Dolan--Grady relations~\eqref{eq:dolan-grady} & \texttt{dolan\_grady\_A}, \texttt{dolan\_grady\_B} \\[2pt]
+Lemma~\ref{lem:1d-twist} (1D twist) & \texttt{chi\_A\_zero}, \texttt{chi\_B\_zero}, \texttt{chi\_A\_succ}, \texttt{chi\_B\_succ}, \texttt{chi\_psi\_eq}, \texttt{chi\_tilde\_psi\_eq} \\[2pt]
+Lemma~\ref{lem:closed-form} (Closed forms) & \texttt{A\_rec\_eq}, \texttt{B\_rec\_eq}, \texttt{psi\_rec\_eq}, \texttt{tilde\_psi\_rec\_eq} \\[2pt]
+Lemma~\ref{lem:2x2-conj} ($2\times 2$ conj.) & \texttt{isUnit\_det\_P\_fam}, \texttt{conj\_P\_fam\_eq\_H} \\[2pt]
+Table~\ref{tab:transitions} ($2\times 2$ transitions) & \texttt{trans\_A\_B}, \texttt{trans\_A\_psi}, \texttt{trans\_A\_tpsi}, \texttt{trans\_B\_psi}, \texttt{trans\_B\_tpsi}, \texttt{trans\_psi\_tpsi} \\[2pt]
+Section~3(a)--(c) ($\Sym^d$ basis/action) & \texttt{symBasis\_linearIndependent}, \texttt{symBasis\_span}, \texttt{symDeriv\_H\_symBasis}, \texttt{symDeriv\_equivariant} \\[2pt]
+Prop.~\ref{prop:sym-entries}(ii)--(iii) (zero \& diag.\ entries) & \texttt{symPowerMatrix\_upper\_zero}, \texttt{symPowerMatrix\_lower\_zero}, \texttt{symPowerMatrix\_diag\_of\_upper}, \texttt{symPowerMatrix\_diag\_of\_lower} \\[2pt]
+Multi-factor basis/equivariance & \texttt{multiSymBasis\_linearIndependent}, \texttt{multiSymBasis\_span}, \texttt{multiGL\_sym\_mul}, \texttt{multiDeriv\_equivariant} \\[2pt]
+Theorem~\ref{thm:main}(1)--(2) (Probs.~11.1--11.2) & \texttt{problems\_11\_1\_and\_11\_2}, \texttt{onsagerOp\_toMatrix\_diagonal} \\[2pt]
+Theorem~\ref{thm:main}(3) (Problem~11.3) & \texttt{problem\_11\_3\_transition\_operator}, \texttt{problem\_11\_3\_kronecker\_entries} \\[2pt]
+Corollary~\ref{cor:triangular}(1) (Lower triang.) & \texttt{corollary\_transition\_lower\_triangular\_psi\_A}, \texttt{corollary\_transition\_diag\_psi\_A}, \texttt{corollary\_transition\_lower\_triangular\_tpsi\_B}, \texttt{corollary\_transition\_diag\_tpsi\_B} \\[2pt]
+Corollary~\ref{cor:triangular}(2) (Upper triang.) & \texttt{corollary\_transition\_upper\_triangular\_tpsi\_A}, \texttt{corollary\_transition\_diag\_tpsi\_A}, \texttt{corollary\_transition\_upper\_triangular\_psi\_B}, \texttt{corollary\_transition\_diag\_psi\_B} \\[2pt]
+Negative controls NC1--NC2 & \texttt{nc1\_t\_neg\_one\_collapse}, \texttt{nc2\_nilpotent\_element} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\paragraph{AI-Use Disclosure.}
-This note and its accompanying Lean~4 formalization and SymPy verification artifacts were produced within a human--AI collaborative workflow: the author directed the research target and verification standards, while an AI assistant assisted in formulating the proofs, authoring the Lean~4 modules, executing the SymPy cross-checks, and preparing the manuscript. All mathematical claims were independently checked by the Lean~4 kernel (within the stated scope) and exact symbolic computation, and the author takes full responsibility for the correctness and integrity of the work.
+\FloatBarrier
 
+\paragraph{AI-Use Disclosure.}
+This work was developed with substantial assistance from AI systems, which contributed to candidate problem identification, mathematical proof development, Lean~4 formalization, symbolic verification, and manuscript preparation. The human author selected the research direction, established the verification standards, reviewed all mathematical arguments, formal proofs, symbolic scripts, and manuscript text, and takes full academic responsibility for the correctness and integrity of the work.
+
+\FloatBarrier
 \bibliographystyle{plain}
 \bibliography{references}
 
