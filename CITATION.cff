@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying manuscript, please cite it using the metadata below."
+title: "Common Eigenbases and Transition Matrices for Four Recursive Families in the Onsager Lie Algebra"
+type: software
+authors:
+  - family-names: Wan
+    given-names: Yuxuan
+    affiliation: "Department of Mathematics, Southern University of Science and Technology"
+abstract: >-
+  Lean 4 formalization, axiom audit, and symbolic verification accompanying the
+  manuscript "Common Eigenbases and Transition Matrices for Four Recursive
+  Families in the Onsager Lie Algebra", which resolves Open Problems 11.1,
+  11.2(i)-(iv), and 11.3 of Jae-Ho Lee, "Some attractive bases for the Onsager
+  Lie algebra" (arXiv:2611.28581v1).
+repository-code: "https://github.com/Elosiad/onsager-eigenbases"
+url: "https://github.com/Elosiad/onsager-eigenbases"
+version: "0.1.0"
+keywords:
+  - Onsager Lie algebra
+  - Dolan-Grady relations
+  - evaluation modules
+  - common eigenbases
+  - transition matrices
+  - Lean 4 formalization

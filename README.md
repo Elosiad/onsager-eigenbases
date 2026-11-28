@@ -1,8 +1,21 @@
 # Common Eigenbases and Transition Matrices for Four Recursive Families in the Onsager Lie Algebra
 
+**Author:** Yuxuan Wan, Department of Mathematics, Southern University of Science and Technology  
+**Manuscript:** [`paper.pdf`](paper.pdf) · **Theorem-to-Lean correspondence:** [`FORMAL_VERIFICATION.md`](FORMAL_VERIFICATION.md)
+
 This repository contains the research manuscript, Lean 4 formalization, axiom audit entrypoint, and symbolic verification script resolving Open Problems **11.1**, **11.2(i)–(iv)**, and **11.3** from Section 11 of:
 
 > Jae-Ho Lee, *"Some attractive bases for the Onsager Lie algebra"*, `arXiv:2611.28581v1`.
+
+---
+
+## Abstract
+
+In `arXiv:2611.28581v1`, Jae-Ho Lee introduced four recursive families in the Onsager Lie algebra and posed Problems 11.1–11.3 concerning their diagonalizability, common eigenbases, and transition matrices on finite-dimensional irreducible modules.
+
+We resolve all three problems completely over algebraically closed fields of characteristic zero. Using the classical classification of finite-dimensional irreducible Onsager modules as twisted tensor products of evaluation modules, we show that every element of all four families is universally diagonalizable on every such module. Explicit diagonalizations of their two-dimensional evaluation representations lift through symmetric powers and tensor products to yield recursion-index-independent common eigenbases, closed-form rational spectra, and Kronecker-product transition matrices. We further establish lexicographic lower or upper triangularity for four distinguished families of transitions, together with explicit nonzero diagonal entries.
+
+The results on the explicit twisted evaluation-module model, together with negative controls, are formally verified in Lean 4 (with zero `sorry` and standard axioms only). The external classification theorem for irreducible modules is not formalized in Lean 4, while the general binomial-sum formula for symmetric-power matrix entries is proved analytically and checked symbolically using SymPy.
 
 ---
 
@@ -48,7 +61,7 @@ Using the twisted tensor-product evaluation realization $`V \cong \mathbb{F}_{\a
 ├── verify.py                   # Standalone SymPy symbolic cross-check script
 ├── proof.zh.md                 # Chinese mathematical exposition
 ├── FORMAL_VERIFICATION.md      # Theorem-to-Lean correspondence table
-├── ORIGINALITY_REVIEW.md       # Literature check log
+├── CITATION.cff                # Citation metadata for this repository
 └── records/
     ├── lean-audit.txt          # Lean 4 build, axiom, and hygiene audit summary
     └── verification.json       # SymPy verification output record
@@ -64,6 +77,7 @@ To build and verify the Lean 4 development locally:
 lake exe cache get          # optional: fetch precompiled Mathlib oleans
 lake build
 lake env lean -DwarningAsError=true Audit.lean
+python verify.py            # requires sympy (pip install sympy)
 ```
 
 > **Verification Note**: All Lean 4 targets (`lake build`) and axiom audits (`lake env lean -DwarningAsError=true Audit.lean`) as well as exact SymPy checks (`python verify.py`) have been independently executed and verified inside this standalone repository (zero warnings, zero `sorry`/`admit`, standard axioms only), with logs recorded in `records/lean-audit.txt` and `records/verification.json`.
@@ -72,7 +86,7 @@ lake env lean -DwarningAsError=true Audit.lean
 
 ## 5. Role of `Audit.lean`
 
-`Audit.lean` imports `OnsagerEigenbases` and runs `#check` and `#print axioms` on all 46 core theorems and lemmas covering Dolan–Grady relations, closed-form recursions, character twists, $`2\times 2`$ conjugations and all six pairwise transition matrices, negative controls (`nc1_t_neg_one_collapse`, `nc2_nilpotent_element`), symmetric-power and multi-factor equivariance, single-factor triangularity zero-entry and diagonal formulas (`symPowerMatrix_upper_zero`, `symPowerMatrix_lower_zero`, `symPowerMatrix_diag_of_upper`, `symPowerMatrix_diag_of_lower`), the main theorems (`problems_11_1_and_11_2`, `onsagerOp_toMatrix_diagonal`, `problem_11_3_transition_operator`, `problem_11_3_kronecker_entries`), and the multi-factor lexicographic triangularity corollaries (`corollary_transition_*`). Executing `lake env lean -DwarningAsError=true Audit.lean` checks that the entire development compiles with zero warnings, zero `sorry`/`admit`, and no non-standard axioms (only `[propext, Classical.choice, Quot.sound]`).
+`Audit.lean` imports `OnsagerEigenbases` and runs `#check` and `#print axioms` on all 46 core theorems and lemmas covering Dolan–Grady relations, closed-form recursions, character twists, $`2\times 2`$ conjugations and all six pairwise transition matrices, negative controls (`nc1_t_neg_one_collapse`, `nc2_nilpotent_element`), symmetric-power and multi-factor equivariance, single-factor triangularity zero-entry and diagonal formulas (`symPowerMatrix_upper_zero`, `symPowerMatrix_lower_zero`, `symPowerMatrix_diag_of_upper`, `symPowerMatrix_diag_of_lower`), the main theorems (`problems_11_1_and_11_2`, `onsagerOp_toMatrix_diagonal`, `problem_11_3_transition_operator`, `problem_11_3_kronecker_entries`), and the multi-factor lexicographic triangularity corollaries (`corollary_transition_*`). Executing `lake env lean -DwarningAsError=true Audit.lean` checks that the entire development compiles with zero warnings, zero `sorry`/`admit`, and no non-standard axioms (only `[propext, Classical.choice, Quot.sound]`). The declaration-by-declaration correspondence between the paper's results and these Lean declarations is tabulated in [`FORMAL_VERIFICATION.md`](FORMAL_VERIFICATION.md).
 
 ---
 
@@ -82,3 +96,15 @@ lake env lean -DwarningAsError=true Audit.lean
 - **What Lean Verifies**: Lean formalizes and verifies the explicit $`\mathfrak{sl}_2(\mathbb{F})[t,t^{-1}]`$ evaluation model, the Dolan–Grady relations, the recursive sequence identities, the $`1`$-dimensional character twist $`\chi_{\alpha,\alpha^*}`$, the invertibility and conjugation identities for $`P_X(t)`$, all six $`2\times 2`$ transition generators, the symmetric-power representation $`\mathrm{Sym}^d(\mathbb{F}^2)`$ and its multi-factor tensor product `MultiSymSubspace d F`, single-factor triangular zero-entry and diagonal formulas together with lexicographic multi-factor triangularity and explicit diagonal products, negative controls NC1–NC2, and the complete diagonalizability, common eigenbases, closed-form spectra, and Kronecker-product transition theorems on `onsagerOp` over arbitrary `[Field F] [CharZero F]`, `m : ℕ`, `d : Fin m → ℕ`, and `t : Fin m → F` with `t r ≠ 0` and `t r ≠ -1` (in particular covering all $`t_r \in \mathbb{F}^\times \setminus \{\pm 1\}`$; only the irreducibility premise and NC2 require $`t_r \neq 1`$).
 - **Analytic & Symbolic Checks**: The general binomial-sum formula for arbitrary $`(i,j)`$-entries of $`\mathrm{Sym}^d(P)`$ (along with its boundary and off-diagonal binomial specializations in Proposition 3.1(i)–(iii)) and its diagonal similarity $`D_d`$ to the polynomial monomial basis are proved analytically in `paper.tex` (Proposition 3.1) and cross-checked symbolically in `verify.py` for $`d = 1,2,3,4`$.
 - **Code Repository**: `https://github.com/Elosiad/onsager-eigenbases`.
+
+---
+
+## 7. License
+
+This repository does not currently include a `LICENSE` file, and no open-source license is granted at this time. Licensing will be decided by the author; until a license is added, the default copyright rules apply.
+
+---
+
+## 8. Citation
+
+Citation metadata for this repository is provided in [`CITATION.cff`](CITATION.cff). If you use the Lean development or the accompanying manuscript, please cite it using that metadata.
